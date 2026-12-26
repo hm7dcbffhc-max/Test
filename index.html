@@ -22,7 +22,7 @@ const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function open(raw){const k=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]);const d=await crypto.subtle.decrypt({name:"AES-GCM",iv:u(I)},k,u(C));const h=new TextDecoder().decode(d);document.open();document.write(h);document.close()}
 async function derive(pw){const b=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveBits"]);return new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt:u(S),iterations:N,hash:"SHA-256"},b,256))}
 const saved=(()=>{try{return localStorage.getItem(K)}catch(e){return null}})();
-if(saved)open(u(saved)).catch(()=>{try{localStorage.removeItem(K)}catch(e){}});
+if(saved)(document.readyState==='complete'?Promise.resolve():new Promise(r=>addEventListener('load',()=>setTimeout(r,0),{once:true}))).then(()=>open(u(saved))).catch(()=>{try{localStorage.removeItem(K)}catch(e){}});
 document.getElementById("f").addEventListener("submit",async e=>{e.preventDefault();const E=document.getElementById("e");E.textContent="Перевіряю…";
  try{const raw=await derive(document.getElementById("p").value.trim());try{localStorage.setItem(K,btoa(String.fromCharCode(...raw)))}catch(x){}await open(raw)}catch(x){E.textContent="Невірний пароль"}});
 }
